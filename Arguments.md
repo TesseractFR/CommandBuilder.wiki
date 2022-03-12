@@ -77,9 +77,9 @@ class MyCommand extends CommandContext {
     void aSubCommand(@Argument(name = "argName", clazz = MyArgument.class) int argValue) {
     }
 }
+```
 Adding an argument on a sub command will require the player to provide the argument for this sub command only.  
 For example : `/myCommand subCommand1 argName`
-```
 
 # Depending on other arguments
 
