@@ -63,7 +63,7 @@ myCommand.withArg(new MyArgument("argName"));
 ### On classes
 ```java
 @Command(args = {
-    @Argument(name = "argName", clazz = MyArgument.class)
+    @Argument(label = "argName", clazz = MyArgument.class)
 }
 class MyCommand extends CommandContext {}
 ```
@@ -74,7 +74,7 @@ For example : `/myCommand argName subCommand1`, `/myCommand argName subCommand2`
 @Command
 class MyCommand extends CommandContext {
     @Command(name = "subCommand1")
-    void aSubCommand(@Argument(name = "argName", clazz = MyArgument.class) int argValue) {
+    void aSubCommand(@Argument(label = "argName", clazz = MyArgument.class) int argValue) {
     }
 }
 ```
@@ -98,7 +98,7 @@ myCommand.withArg(new CountryCommandArgument("country")) // Custom argument clas
 
 // Annotation way (in the argument class)
 @Parser
-City parse(String input, Env(label = "country") Country country)
+City parse(String input, Env(key = "country") Country country)
 {
     City city = country.getCity(cityName);
     if (city == null)
