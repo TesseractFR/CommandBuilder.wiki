@@ -96,9 +96,9 @@ myCommand.withArg(new CountryCommandArgument("country")) // Custom argument clas
                   .error(CityNotFoundException.class, "There is no such city in this country")
                   .tabCompletion((sender, env) -> env.get("country", Country.class).getCities().map(City::getName)));
 
-// Annotation way
+// Annotation way (in the argument class)
 @Parser
-Integer parse(String input, Env(label = "country") Country country)
+City parse(String input, Env(label = "country") Country country)
 {
     City city = country.getCity(cityName);
     if (city == null)
