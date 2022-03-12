@@ -74,7 +74,7 @@ class MoneyCommand implements CommandExecutor, TabCompleter {
     CommandBuilder builder;
 
     public MoneyCommand() {
-        builder = new CommandBuilder("money);
+        builder = new CommandBuilder("money");
         // Other settings
     }
 
