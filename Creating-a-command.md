@@ -57,19 +57,22 @@ void command(Player player, @Env(key="myVariable") String message)
 
 # CommandEnvironment
 
-When a player performs a command (or when tab completion is used), a new command environment is instantiated. The environment stores informations like the sender of the command, the parsed command arguments that can then be retrieve as env variables with commandEnvironment.get("myArgName", MyArgClass.class);  
+When a player performs a command (or when tab completion is used), a new command environment is instantiated. The environment stores informations like the sender of the command and the parsed command arguments that can then be retrieved as env variables with `commandEnvironment.get("myArgName", MyArgClass.class);`  
 For more information about arguments, refer to the corresponding page.
 
 # Linking the command with Bukkit
 
 Now that your command is created, you need to give it to Bukkit.
+
+**Annotation way**
 ```java
-// Annotation way
 moneyCommand = new MoneyCommand(); // CommandContext inherits CommandExecutor and TabCompleter
 myPlugin.getCommand("money").setExecutor(moneyCommand);
 myPlugin.getCommand("money").setTabCompleter(moneyCommand);
+```
 
-// Legacy way
+**Legacy way**
+```java
 class MoneyCommand implements CommandExecutor, TabCompleter {
     CommandBuilder builder;
 
