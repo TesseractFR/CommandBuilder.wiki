@@ -1,12 +1,11 @@
-# SubCommands
-
 Subcommands are used to define different behaviours for a command, whereas arguments are just variables. For example, let's consider a `MoneyCommand`
 to manage the money of a player. We could have different usages :
 
 - `/money {pseudo}`: See the money of a player
 - `/money {pseudo} give {amount}`: Give money to a player
-- `/money {pseudo} take {amount}`: Take money from a player Here, `pseudo` and `amount` are arguments, whereas `give` and `take` are sub commands. We
-  will keep the same example in the rest of this page.
+- `/money {pseudo} take {amount}`: Take money from a player
+
+Here, `pseudo` and `amount` are arguments, whereas `give` and `take` are sub commands. We will keep the same example in the rest of this page.
 
 A subcommand can itself have subcommands. This behaviour is recursive, so you can have as many layers as you want.
 
@@ -17,11 +16,12 @@ A subcommand can itself have subcommands. This behaviour is recursive, so you ca
 ```java
 import onl.tesseract.commandBuilder.CommandContext;
 import onl.tesseract.commandBuilder.annotation.Command;
-
+// Define the command with one argument common to all subcommands
 @Command(description = "Manage a player's money",
         args = @Argument(label = "player", clazz = MyPlayerArgument.class))
 class MoneyCommand extends CommandContext {
 
+    // Declare a subcommand
     @Command(description = "Give money to the player")
     void giveMoney(@Argument(label = "amount", clazz = IntegerArgument.class) int amount,
                    @Env(key = "player") MyPlayer player)
@@ -29,6 +29,7 @@ class MoneyCommand extends CommandContext {
         player.giveMoney(amount);
     }
 
+    // Main behaviour if no subcommand is called
     @CommandBody
     void showMoney(CommandSender sender, @Env(label = "player") MyPlayer player)
     {
