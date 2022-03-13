@@ -49,7 +49,7 @@ moneyCommand.command(env -> {
 It is possible to add more parameters to the method annotated with `@CommandBody`. For example, you can add a parameter CommandSender (or Player for player-only commands) instead of getting it from the env. CommandEnvironment is itself optional. You can also get values stored in the env with the `@Env` annotation.
 ```java
 @CommandBody
-void command(Player player, @Env(label="myVariable") String message)
+void command(Player player, @Env(key="myVariable") String message)
 {
     player.sendMessage(message);
 }
