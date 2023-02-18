@@ -46,6 +46,7 @@ Permissions are recursive. For example, let's consider a command with permission
 - "a.*"
 - "a"
 - false
+
 Child permissions have precedence over their parent. Examples: 
 - `a: false, a.b: true` the player can use `/a b` but not `/a`
 - `a: true, a.*: false, a.b: true` the player can use `/a` but not its subcommands, except `/a b`
