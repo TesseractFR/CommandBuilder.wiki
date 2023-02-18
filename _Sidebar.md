@@ -10,6 +10,8 @@
 
 [SubCommands](SubCommands)
 
+[Permissions](Permissions)
+
 [Auto help message](Auto-help-message)
 
 [Auto tab completion](Auto-tab-completion)
