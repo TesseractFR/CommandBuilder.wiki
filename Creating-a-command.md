@@ -2,7 +2,7 @@
 
 Creating a new command is done either by creating a new class that extends `CommandContext`, and adding the `@Command` annotation.
 ```java
-@Command(name = "money", description = "Manage your money"### ## # , playerOnly = true)
+@Command(name = "money", description = "Manage your money", playerOnly = true)
 public class MoneyCommand extends CommandContext {
 }
 ```
