@@ -1,108 +1,106 @@
 # Defining an argument
 
-There are two ways to create an argument. You can either instantiate a `CommandArgument` and use its builder methods, or create a new class extending CommandArgument, and then either use the builder methods or the annotations.  
+Before adding an argument to a command, you need to declare the argument type.
 
-Directly instantiating a CommandArgument can be simpler, but isn't compatible with annotation-based commands. Moreover, creating a new class allows you to reuse arguments across several commands.
-
-## Using the builder
 ```java
-new CommandArgument("myArg", Integer.class)
-                  // Parser
-                  .supplier((input, env) -> Integer.parseInt(input))
-                  .error(NumberFormatException.class, "This number is not valid")
-                  .tabCompletion((sender, env) -> List.of("1", "2", "3");
+// Declare a new argument of type `Integer`.
+class IntegerArgument extends CommandArgument<Integer> {
 
-// Or, using a class
-class MyArgument extends CommandArgument {
-    MyArgument(String name) {
-        super(name);
-        supplier((input, env) -> Integer.parseInt(input));
-        error(NumberFormatException.class, "This number is not valid");
-        tabCompletion((sender, env) -> List.of("1", "2", "3");
+    public IntegerArgument(@NotNull final String name) { super(name); }
+
+    @Override
+    public void define(final CommandArgumentBuilderSteps.Parser<Integer> builder)
+    {
+        builder.parser((input, env) -> {
+                   return Integer.parseInt(input);
+               })
+               .tabCompleter((input, env) -> List.of("1", "2", "3"))
+               .errorHandler(NumberFormatException.class, "Invalid number");
     }
 }
 ```
-
-## Using annotations
-```java
-public class MyArgument extends CommandArgument {
-    public MyArgument(final String name)
-    {
-        super(name);
-    }
-
-    @Parser
-    Integer parse(String input)
-    {
-        return Integer.parseInt(input);
-    }
-
-    @ErrorHandler(NumberFormatException.class)
-    String onError()
-    {
-        return "Invalid number";
-    }
-
-    @TabCompleter
-    List<String> tabCompletion(CommandSender sender, CommandEnvironment environment)
-    {
-        return List.of("1", "2", "3");
-    }
-}
-```
-In the same manner of `@CommandBody`, methods annotated with `@Parser` and `@TabCompleter` allow for injecting the CommandEnvironment, CommandSender, Player for player only commands, and env variables with `@Env`
 
 # Adding the argument to the command
 
-## Using the builder
-```java
-myCommand.withArg(new MyArgument("argName"));
-```
-
-## Using annotations
 ### On classes
 ```java
 @Command(args = {
-    @Argument(label = "argName", clazz = MyArgument.class)
+    @Argument(label = "amount", clazz = IntegerArgument.class)
 }
-class MyCommand extends CommandContext {}
+class MoneyCommand extends CommandContext {}
 ```
 Adding an argument on a class with sub commands will require the player to provide the argument for every subcommands.  
 For example : `/myCommand argName subCommand1`, `/myCommand argName subCommand2`, ...
 ### On sub commands
 ```java
 @Command
-class MyCommand extends CommandContext {
-    @Command(name = "subCommand1")
-    void aSubCommand(@Argument(label = "argName", clazz = MyArgument.class) int argValue) {
+class MoneyCommand extends CommandContext {
+    @Command(name = "give")
+    void giveCommand(@Argument("amount") IntegerArgument arg) {
+        int amountToGive = arg.get();
+        // ...
+    }
+
+    // OR
+
+    @Command(name = "give")
+    void giveCommand(@Argument(value = "amount", clazz = IntegerArgument.class) int amount) {
+        // ...
     }
 }
 ```
 Adding an argument on a sub command will require the player to provide the argument for this sub command only.  
-For example : `/myCommand subCommand1 argName`
+For example : `/myCommand subCommand1 argName`.
+If the player do not provide enough arguments, the help message will be shown with a list of commands and their arguments.
+
+# Optional arguments
+Arguments can be optional. If an optional argument is not given by the player, then the function argument will be null.
+
+```java
+@Command(name = "give")
+void giveCommand(@Argument(value = "amount", optional = true) @Nullable IntegerArgument argument) {
+    if (argument != null) {
+        // ...
+    }
+}
+```
+Optional arguments can also have default values.
+```java
+@Command(name = "give")
+void giveCommand(@Argument(value = "amount", optional = true, def = "1") @NotNull IntegerArgument argument) {
+    int amountToGive = argument.get();
+}
+```
 
 # Depending on other arguments
 
 The command environment is passed to tab completers and parsers/suppliers. Therefore, it is possible to make the parsing of an argument depend on a previous argument
 ```java
-myCommand.withArg(new CountryCommandArgument("country")) // Custom argument class
-         .withArg(new CommandArgument("city", City.class)
-                  .supplier((cityName, env) -> {
-                      City city = env.get("country", Country.class).getCity(cityName);
-                      if (city == null)
-                          throw new CityNotFoundException();
-                      return city;
-                  })
-                  .error(CityNotFoundException.class, "There is no such city in this country")
-                  .tabCompletion((sender, env) -> env.get("country", Country.class).getCities().map(City::getName)));
+class CityArgument extends CommandArgument<City> {
 
-// Annotation way (in the argument class)
-@Parser
-City parse(String input, Env(key = "country") Country country)
-{
-    City city = country.getCity(cityName);
-    if (city == null)
-        throw new CityNotFoundException();
-    return city;
+    public CityArgument(@NotNull final String name) { super(name); }
+
+    @Override
+    public void define(final CommandArgumentBuilderSteps.Parser< City > builder)
+    {
+        builder.parser((input, env) -> {
+                   Country country = env.get("country", Country.class);
+                   return country.getCity(input);
+               })
+               .tabCompleter((input, env) -> {
+                   Country country = env.get("country", Country.class);
+                   return country.getCities().stream().map(City::getName).toList();
+               });
+    }
 }
+
+@Command
+class MoneyCommand extends CommandContext {
+    @Command
+    public void giveCommand(@Argument("country") CountryArgument countryArg,
+                            @Argument("city") CityArgument cityArg)
+    {
+    }
+}
+
 ```
