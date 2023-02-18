@@ -11,8 +11,6 @@ A subcommand can itself have subcommands. This behaviour is recursive, so you ca
 
 ## Declaring a sub command
 
-### Annotation way
-
 ```java
 @Command(description = "Manage a player's money",
         // Define one argument common to all subcommands
